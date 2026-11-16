@@ -1,0 +1,16 @@
+[project]
+name = "claimcite"
+version = "0.1.0"
+description = "Pair each LaTeX citation with the local source PDF so an agent can judge whether the source supports the sentence."
+requires-python = ">=3.9"
+dependencies = ["pypdf>=4.0"]
+
+[project.scripts]
+claimcite = "claimcite.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
