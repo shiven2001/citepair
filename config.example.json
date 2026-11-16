@@ -4,6 +4,8 @@
   "output": "reports/intro-two-paragraphs.md",
   "report": "reports/intro-two-paragraphs.report.md",
   "online": false,
+  "bib": null,
+  "aux": null,
   "scope": [
     {"file": "1_intro.tex", "paragraphs": 2}
   ]

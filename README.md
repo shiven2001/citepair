@@ -1,13 +1,13 @@
 # ClaimCite
 
-ClaimCite checks a LaTeX paper against the reference PDFs you already have. Each citation appearance is kept separately: the sentence it sits in, and the text of `N.pdf`, where `N` is the reference number printed in the paper. The same reference can be supported in one sentence and unsupported in another, so appearances are not merged.
+ClaimCite checks a LaTeX paper against the reference PDFs you already have. Each citation appearance is kept separately: the sentence it sits in, the PDF of the cited work, and the passages of that PDF most likely to back the sentence, with page numbers. The same reference can be supported in one sentence and unsupported in another, so appearances are not merged.
 
 It does not decide whether the source supports the claim. That judgment is for the agent reading the worksheet, because a shared keyword is not support.
 
 ## Use
 
 ```bash
-pip install -e .
+uv tool install --editable .         # or: python3 -m pip install -e .  (needs a recent pip)
 cp config.example.json config.json   # then edit the paths
 claimcite --config config.json
 ```
@@ -37,7 +37,26 @@ claimcite /path/to/paper \
   -o reports/intro-two-paragraphs.md
 ```
 
-The paper directory needs the `.tex` files, the `.bib` file, and `main.aux` from the last compile. PDFs are named `1.pdf`, `2.pdf`, and so on. The command writes the worksheet (the evidence) to `output`. The judged report is written to `report`.
+The command writes the worksheet (the evidence) to `output`. The judged report is written to `report` (`--report` on the command line).
+
+## Paper and PDFs
+
+The paper directory needs the `.tex` sources, the bibliography, and the `.aux` or `.bbl` from the last compile, which give the printed numbers. ClaimCite finds them itself:
+
+- the bibliography from `\bibliography{a,b}` or `\addbibresource{x.bib}` in the sources, else every `.bib` in the directory; a biblatex `.bbl` stands in for a missing `.bib`
+- the `.aux` and `.bbl` beside the file with `\documentclass`
+
+Override any of them with `--bib` (repeatable), `--aux`, and `--bbl`, or the `bib`, `aux`, and `bbl` config keys. natbib (numeric or author-year), plain BibTeX, and biblatex are supported, including `\citep[see][p.~3]{key}`, `\parencite`, `\textcite`, and `\cites`.
+
+PDFs can have any names. The default folder is `references/` inside the paper. Each cited reference is matched to:
+
+1. a file named after its bib key, such as `mills2009defect.pdf`
+2. otherwise, a PDF whose first two pages carry its title (line breaks, hyphenation, ligatures, and line-numbered preprints are handled)
+3. otherwise, a file named after its printed number, such as `3.pdf`, but only when its first page shows the same title
+
+So adding or removing a citation, which shifts every later number, no longer pairs a sentence with the wrong paper. A numbered file that holds a different work is reported as `wrong_pdf`, and PDFs no reference uses are listed.
+
+For each appearance the worksheet shows the opening of page 1 and the three passages from the whole PDF that share the most words with the citing clause (BM25 over sentence windows, with the reference list left out), each with its page number. Extracted text is cached on disk, so a rerun with a different scope takes seconds.
 
 ## Reference format
 
@@ -49,13 +68,32 @@ Every run checks the printed bibliography. An article needs a journal, a confere
 claimcite --config config.json --online
 ```
 
-or set `"online": true` in the config. For each cited work, ClaimCite asks Crossref and then OpenAlex. It keeps a result only when the title agrees with the bibliography entry, so the first search hit is not treated as the paper. A DOI that points at a different title is reported as a mismatch.
+or set `"online": true` in the config. For each cited work, ClaimCite tries:
+
+1. the DOI on Crossref, then OpenAlex (for DataCite DOIs such as Zenodo)
+2. the arXiv id, from `eprint`, the DOI (`10.48550/arXiv...`), the URL, or a "arXiv preprint arXiv:..." journal field, on arXiv
+3. a title search on Crossref, OpenAlex, Semantic Scholar, and arXiv
+
+It keeps a result only when the title agrees with the bibliography entry, so the first search hit is not treated as the paper. A DOI or arXiv id that points at a different title is reported as a mismatch.
+
+### Retractions
+
+Every work found is checked for a retraction, withdrawal, removal, or expression of concern, using Crossref's `updated-by` field (which carries the Retraction Watch database) and OpenAlex's `is_retracted`. Flagged works are listed at the top of the worksheet.
+
+### Being a good API citizen
+
+```bash
+export CLAIMCITE_MAILTO=you@example.org      # Crossref and OpenAlex "polite pool": faster, more reliable
+export SEMANTIC_SCHOLAR_API_KEY=...          # optional; without it Semantic Scholar often rate-limits
+```
+
+`--mailto` or a `mailto` config key does the same as the variable. Responses are cached for 30 days under `~/.cache/claimcite` (or `$CLAIMCITE_CACHE`), so a rerun does not query the APIs again. `--refresh` ignores the cache, and `--no-cache` turns it off. Requests are paced per host (arXiv asks for three seconds between calls), and a host that keeps returning 429 is skipped for the rest of the run.
 
 This is the open-source path. SciSpace does not offer an open API for the check. An online record shows that the reference exists and can include an open-access link. It does not decide whether the reference supports the sentence. Local PDFs are still what the support judgment reads, unless the record gives an open-access PDF and no local file is present.
 
 ## Claude and Cursor
 
-The skill is `skills/claimcite`. It calls the `claimcite` command, so install the package first (`pip install -e .` above). Then link the skill once:
+The skill is `skills/claimcite`. It calls the `claimcite` command, so install the package first (see Use, above). Then link the skill once:
 
 ```bash
 ln -sfn "$PWD/skills/claimcite" ~/.claude/skills/claimcite
@@ -70,8 +108,8 @@ Each verdict belongs to one sentence, not to the reference as a whole.
 
 - **supported**: a passage in the source states what this sentence says
 - **partial**: same topic, but this sentence says more than the source
-- **not supported**: the source does not say this, or the PDF is a different work
-- **no data found**: that appearance has no PDF
+- **not supported**: the source does not say this, or the work is retracted
+- **no data found**: that appearance has no PDF, or only a file that holds a different work
 
 ## Tests
 
