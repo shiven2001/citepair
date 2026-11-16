@@ -7,3 +7,7 @@ dist/
 .DS_Store
 claimcite_worksheet.md
 claimcite_worksheet.json
+
+# Local runs: real paper paths and judged reports stay private
+config.json
+reports/

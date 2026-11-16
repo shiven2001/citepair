@@ -1,0 +1,10 @@
+{
+  "paper": "/path/to/your-paper",
+  "pdf_dir": "/path/to/your-paper/references",
+  "output": "reports/intro-two-paragraphs.md",
+  "report": "reports/intro-two-paragraphs.report.md",
+  "online": false,
+  "scope": [
+    {"file": "1_intro.tex", "paragraphs": 2}
+  ]
+}

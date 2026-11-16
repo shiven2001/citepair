@@ -2,6 +2,8 @@
 name = "claimcite"
 version = "0.1.0"
 description = "Pair each LaTeX citation with the local source PDF so an agent can judge whether the source supports the sentence."
+readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.9"
 dependencies = ["pypdf>=4.0"]
 
@@ -14,3 +16,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
