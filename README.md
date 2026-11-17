@@ -20,9 +20,14 @@
 
 > Note: the verdict is the AI agent's judgment, so it can be wrong. Every verdict comes with the quote and page number, so you can check it in seconds.
 
-<img src="https://raw.githubusercontent.com/shiven2001/citepair/main/docs/demo.png" width="760" alt="CitePair checking five citations in the demo paper: two supported with quotes and page numbers, one partial, one not supported, and one hallucinated reference whose DOI points to a different paper.">
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shiven2001/citepair/main/docs/demo.png">
+  <img src="https://raw.githubusercontent.com/shiven2001/citepair/main/docs/demo-light.png" width="760" alt="CitePair checking five citations in the demo paper: two supported with quotes and page numbers, one partial, one not supported, and one hallucinated reference whose DOI points to a different paper.">
+</picture>
+</p>
 
-The output above comes from the [demo paper](examples/demo-paper), which you can run yourself.
+The output above comes from the [demo paper](https://github.com/shiven2001/citepair/tree/main/examples/demo-paper), which you can run yourself.
 
 ## Set up
 
@@ -97,4 +102,4 @@ PYTHONPATH=skills/citepair/scripts python3 -m unittest discover -s tests
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/shiven2001/citepair/blob/main/LICENSE).
