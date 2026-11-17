@@ -16,7 +16,14 @@ description: >-
 
 Check whether a source supports the sentence it is attached to, whether a reference exists or is hallucinated, and whether a cited work was retracted.
 
-Never edit the paper, its `.bib`, or its PDFs. When something should change, give the suggested wording in the reply and let the user apply it. Only write to the manuscript if the user explicitly asks you to edit the file.
+## Never edit the paper
+
+This skill reads the paper. It never writes to it. Do not change the `.tex` files, the `.bib`, the `.aux` or `.bbl`, or the PDFs, and do not move, rename, or delete anything in the paper directory or its `references/` folder.
+
+- When something should change, put it in the reply as old → new wording, with the file and line, and let the user apply it.
+- If the user pastes fixes from a report, or says "fix these" or "apply these", answer with the old → new wording. That is still not a request to edit the file.
+- Write to the manuscript only when the user says in plain words to edit that file. If you are unsure, ask first.
+- Reports and worksheets go outside the paper directory, for example in `reports/` in the working directory.
 
 ## Pick the mode
 
