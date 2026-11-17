@@ -10,6 +10,10 @@ description: >-
   Scholar, and arXiv, and reads local PDFs. A matching record or PDF means
   the reference exists. No record is not enough to call it hallucinated. A
   DOI or arXiv id that resolves to a different work is.
+license: MIT
+compatibility: >-
+  Any agent that can read files and run shell commands. Needs Python 3.9+
+  with pypdf, or uv. Online checks need network access.
 ---
 
 # CitePair

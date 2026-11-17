@@ -8,6 +8,10 @@ license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = ["pypdf>=4.0"]
 
+[project.urls]
+Homepage = "https://github.com/shiven2001/citepair"
+Issues = "https://github.com/shiven2001/citepair/issues"
+
 [project.scripts]
 citepair = "citepair.cli:main"
 
