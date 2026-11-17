@@ -11,3 +11,11 @@ citepair_worksheet.json
 # Local runs: real paper paths and judged reports stay private
 config.json
 reports/
+
+# Demo paper: downloaded PDFs and LaTeX build files (main.aux and main.bbl are kept)
+examples/demo-paper/references/
+examples/demo-paper/*.log
+examples/demo-paper/*.blg
+examples/demo-paper/*.fls
+examples/demo-paper/*.fdb_latexmk
+examples/demo-paper/main.pdf

@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>CitePair demo</title>
+<style>
+  :root { --bg:#0f1115; --panel:#161a21; --line:#262c36; --text:#d7dce4; --dim:#8a93a3; --quote:#aab3c2;
+          --ok:#3fb950; --part:#d29922; --bad:#f85149; --hal:#bc8cff; --you:#58a6ff; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { background:transparent; }
+  body { width:900px; padding:0; font:14.5px/1.55 ui-monospace,"SF Mono",Menlo,monospace; color:var(--text); }
+  .win { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .bar { display:flex; align-items:center; gap:8px; padding:11px 14px; background:var(--bg); border-bottom:1px solid var(--line); }
+  .dot { width:12px; height:12px; border-radius:50%; background:#3a404b; }
+  .bar span { margin-left:10px; color:var(--dim); font-size:13px; }
+  .body { padding:18px 22px 20px; }
+  .ask { color:var(--you); margin-bottom:14px; }
+  .ask b { color:var(--text); font-weight:500; }
+  .item { padding:10px 0 11px; border-top:1px solid var(--line); }
+  .loc { color:var(--dim); font-size:13px; }
+  .sent { color:var(--quote); border-left:2px solid var(--line); padding-left:10px; margin:3px 0 5px; }
+  .v { display:grid; grid-template-columns:150px 1fr; padding-left:12px; }
+  .tag { font-weight:600; white-space:nowrap; }
+  .ok{color:var(--ok)} .part{color:var(--part)} .bad{color:var(--bad)} .hal{color:var(--hal)}
+  .q { color:var(--text); }
+  .foot { border-top:1px solid var(--line); padding-top:11px; color:var(--dim); font-size:13px; }
+</style></head><body>
+<div class="win">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>citepair · examples/demo-paper</span></div>
+  <div class="body">
+    <div class="ask">&gt; <b>Check the citations in the demo paper.</b></div>
+
+    <div class="item"><div class="loc">main.tex:11</div>
+      <div class="sent">The Transformer replaces recurrence and convolutions entirely with attention [1].</div>
+      <div class="v"><span class="tag ok">✓ supported</span><span>[1] p. 1: <span class="q">"the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."</span></span></div></div>
+
+    <div class="item"><div class="loc">main.tex:12</div>
+      <div class="sent">… networks with more than 1000 layers are now the standard for image classification [2].</div>
+      <div class="v"><span class="tag part">~ partial</span><span>[2] p. 2: <span class="q">"explore models with over 1000 layers"</span>, on CIFAR-10. It never calls them a standard; its ImageNet nets go up to 152 layers.</span></div></div>
+
+    <div class="item"><div class="loc">main.tex:14</div>
+      <div class="sent">Adam adapts the learning rate of each parameter from estimates of the first and second moments of the gradients [3].</div>
+      <div class="v"><span class="tag ok">✓ supported</span><span>[3] p. 1: <span class="q">"computes individual adaptive learning rates for different parameters from estimates of first and second moments of the gradients"</span></span></div></div>
+
+    <div class="item"><div class="loc">main.tex:15</div>
+      <div class="sent">Pre-training a bidirectional encoder on unlabeled text improves results on eleven language tasks [3].</div>
+      <div class="v"><span class="tag bad">✗ not supported</span><span>[3] is an optimizer paper. It says nothing about pre-training encoders.</span></div></div>
+
+    <div class="item"><div class="loc">main.tex:16</div>
+      <div class="sent">Language models can find unsupported citations in most drafts [4].</div>
+      <div class="v"><span class="tag hal">! hallucinated</span><span>[4] Its DOI resolves to a different paper, "Deep learning". No PDF to check.</span></div></div>
+
+    <div class="foot">One source, two sentences: [3] supports line 14 but not line 15. Each verdict is for one sentence.</div>
+  </div>
+</div>
+</body></html>

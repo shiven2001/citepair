@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>CitePair logo</title>
+<style>
+  :root { --ink:#1f2328; --sub:#424a53; --cite:#2f44c8; --pair:#0b9c8f; }
+  .dark { --ink:#e6edf3; --sub:#c3cbd5; --cite:#7d8cff; --pair:#2fd0bf; }
+  * { margin:0; box-sizing:border-box; }
+  html,body { background:transparent; }
+  body { width:820px; height:190px; display:flex; align-items:center; justify-content:center; gap:30px; }
+  svg { flex:none; }
+  .name { font:800 104px/0.95 "Avenir Next","Helvetica Neue",Arial,sans-serif; letter-spacing:-3px; }
+  .name .c { color:var(--cite); } .name .p { color:var(--pair); }
+  .tag { margin-top:12px; font:italic 600 29px/1.2 "Iowan Old Style",Georgia,serif; color:var(--sub); letter-spacing:-0.2px; }
+</style></head><body>
+<svg width="150" height="150" viewBox="0 0 120 120" aria-hidden="true">
+  <rect x="38" y="8" width="70" height="88" rx="11" fill="#0b9c8f"/>
+  <rect x="50" y="24" width="44" height="6" rx="3" fill="#ffffff" opacity=".55"/>
+  <rect x="50" y="36" width="36" height="6" rx="3" fill="#ffffff" opacity=".55"/>
+  <rect x="12" y="22" width="70" height="88" rx="11" fill="#2f44c8"/>
+  <rect x="23" y="40" width="48" height="7" rx="3.5" fill="#fff"/>
+  <rect x="23" y="54" width="30" height="7" rx="3.5" fill="#fff"/>
+  <rect x="56" y="52" width="19" height="11" rx="3" fill="#2fd0bf"/>
+  <text x="65.5" y="60.5" text-anchor="middle" font-family="Menlo,monospace" font-weight="700" font-size="8.5" fill="#0b2a5a">1</text>
+  <rect x="23" y="68" width="40" height="7" rx="3.5" fill="#fff" opacity=".85"/>
+  <circle cx="88" cy="92" r="21" fill="#f59e0b" stroke="#ffffff" stroke-width="4"/>
+  <path d="M78 92.5 l7 7 l13 -14" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div>
+  <div class="name"><span class="c">Cite</span><span class="p">Pair</span></div>
+  <div class="tag">Does the cited paper actually say that?</div>
+</div>
+<script>if (location.search.includes('dark')) document.documentElement.className = 'dark';</script>
+</body></html>
