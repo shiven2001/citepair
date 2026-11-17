@@ -3,7 +3,8 @@ name = "citepair"
 version = "0.1.0"
 description = "Pair each LaTeX citation with the local source PDF so an agent can judge whether the source supports the sentence."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = ["pypdf>=4.0"]
 
@@ -11,7 +12,7 @@ dependencies = ["pypdf>=4.0"]
 citepair = "citepair.cli:main"
 
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
