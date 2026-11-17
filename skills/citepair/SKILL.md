@@ -29,6 +29,15 @@ This skill reads the paper. It never writes to it. Do not change the `.tex` file
 - Write to the manuscript only when the user says in plain words to edit that file. If you are unsure, ask first.
 - Reports and worksheets go outside the paper directory, for example in `reports/` in the working directory.
 
+## Fix the sentence, not the citation
+
+This skill checks what the author already cited. It never looks for a new source to prop up a claim.
+
+- **partial**: suggest rewording the sentence so it claims only what the source says. Name the part the source does not cover, and say it needs a source the author has read, or should be cut.
+- **not supported**: suggest removing the citation, or rewording the sentence to what the source does say, if that still fits the paper.
+- **hallucinated** or **retracted**: suggest removing the citation. Do not offer the nearest search hit or any other paper as the replacement.
+- Do not search for, suggest, or add another paper to support a claim. If the user asks for one, say that any replacement should be a paper they have read and that states the claim, and that they can rerun this check after adding it.
+
 ## Pick the mode
 
 - **Quick answer**: the user asks about one citation, one sentence, one paragraph, or whether one reference is real or retracted. Run the tool on just that and answer in the conversation. Do not write a report file.
@@ -119,7 +128,7 @@ Use this shape, in paper order. Quote the sentence. State the verdict for that a
 - [M] key — partial. The PDF covers X. This sentence also says Y.
 ```
 
-Do not replace this list with a count of supported references. When suggesting a fix, give the replacement wording in the reply; do not edit the paper.
+Do not replace this list with a count of supported references. When suggesting a fix, give the replacement wording for the sentence in the reply, as described under **Fix the sentence, not the citation**; do not edit the paper.
 
 In a full check, after the support verdicts, add a reference-record section for every printed reference: a plain markdown table, no HTML, no colours, one row per printed reference in citation order, with columns Reference, Verdict, and What to fix. When the verdict is correct, What to fix is `-`; otherwise say what disagrees and give the record's value.
 
@@ -147,5 +156,5 @@ A reference can exist and still fail to support the sentence. Count the verdicts
 | [2] key | not correct | Missing booktitle. Correct booktitle: the record venue. |
 | [3] key | not correct | Hallucinated. The DOI resolves to a different paper (its title). That hit is not used as a correction. |
 | [4] key | not confirmed | No matching record on Crossref, OpenAlex, Semantic Scholar, or arXiv, and no local PDF. |
-| [5] key | not correct | Retracted (2010, notice doi ...). Replace or remove this citation. |
+| [5] key | not correct | Retracted (2010, notice doi ...). Remove this citation. |
 ```

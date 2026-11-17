@@ -11,12 +11,12 @@
 
 </div>
 
-- CitePair is an open-source [Agent Skill](https://agentskills.io) that checks every citation in a LaTeX paper against the PDF it cites, one sentence at a time.
-- For each sentence it quotes the passage that backs the claim, with its page number. If the source says less, says something else, or can't be found, it tells you that instead: **partial**, **not supported**, or **no data found**.
+- CitePair is a final check before you submit: does each source you cite actually say what your sentence says? It is an open-source [Agent Skill](https://agentskills.io) for LaTeX papers.
+- Sentences drift. You write "the method handles shadows and mortar lines [12]", but [12] only covers shadows. CitePair marks that **partial**, quotes what [12] does say with its page number, and suggests a sentence that matches it.
+- For every citation you get a verdict for that one sentence: **supported** (with the quote and page), **partial**, **not supported**, or **no data found**.
 - It looks every reference up on Crossref, OpenAlex, Semantic Scholar, and arXiv, and flags references that look **hallucinated**, are **missing fields**, or were **retracted**.
-- It works in Claude Code, Codex, Cursor, and any other agent that reads `SKILL.md` skills. Ask "does [12] support this sentence?" or "check every citation in the paper".
-- It never edits your paper. When something should change, it suggests the wording and you decide.
-- It is free and MIT licensed, and the evidence-gathering tool is plain Python with one dependency (`pypdf`).
+- **Fix the sentence, not the citation.** It never edits your paper and never goes looking for a new paper to prop up a claim. It suggests rewording the sentence to match the source, or removing the citation, and you decide.
+- It works in Claude Code, Codex, Cursor, and any other agent that reads `SKILL.md` skills. It is free and MIT licensed.
 
 > Note: the verdict is the AI agent's judgment, so it can be wrong. Every verdict comes with the quote and page number, so you can check it in seconds.
 
@@ -28,6 +28,15 @@
 </p>
 
 The output above comes from the [demo paper](https://github.com/shiven2001/citepair/tree/main/examples/demo-paper), which you can run yourself.
+
+## Who it's for
+
+- **Authors, before submitting.** It catches a misremembered result, the wrong paper with a similar title, or a sentence that grew during editing.
+- **Supervisors and co-authors** checking a student's or a colleague's sections.
+- **Reviewers and editors** checking the key citations in a submission.
+- **Anyone who drafts with AI tools** and wants every citation checked against the source.
+
+It does not replace reading the papers you cite. It tells you what to read, and where: each verdict comes with the passage and page number, and the citations that don't hold up are marked so you read those first.
 
 ## Set up
 
