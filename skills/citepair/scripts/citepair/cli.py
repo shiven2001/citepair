@@ -8,21 +8,21 @@ import os
 import sys
 from pathlib import Path
 
-from claimcite.bib import BibEntry, parse_aux, parse_bbl, parse_bib
-from claimcite.fetch import Fetcher
-from claimcite.formatcheck import check_entry
-from claimcite.online import lookup_entry
-from claimcite.pdfmatch import index_pdfs, match_all
-from claimcite.pdftext import configure_cache, pdf_evidence, prefetch
-from claimcite.project import aux_file, bbl_file, bib_files, main_tex
-from claimcite.scope import (
+from citepair.bib import BibEntry, parse_aux, parse_bbl, parse_bib
+from citepair.fetch import Fetcher
+from citepair.formatcheck import check_entry
+from citepair.online import lookup_entry
+from citepair.pdfmatch import index_pdfs, match_all
+from citepair.pdftext import configure_cache, pdf_evidence, prefetch
+from citepair.project import aux_file, bbl_file, bib_files, main_tex
+from citepair.scope import (
     claim_in_scope,
     describe,
     load_config,
     normalize_all,
     scope_from_cli,
 )
-from claimcite.tex import extract_dir
+from citepair.tex import extract_dir
 
 
 def _format_rows(entries, order: list[str], claim_keys: set[str]) -> tuple[list[dict], list[dict]]:
@@ -85,6 +85,28 @@ def load_bibliography(root: Path, bib: list | None = None, aux: str | None = Non
     return entries, order, numbers, labels, sources
 
 
+def resolve_refs(refs: list[str], entries: dict, labels: dict[str, str]) -> set[str]:
+    """Bib keys for references named by key or by printed label."""
+    by_label = {label: key for key, label in labels.items()}
+    keys = set()
+    missing = []
+    for ref in refs:
+        for part in str(ref).split(","):
+            part = part.strip().strip("[]")
+            if not part:
+                continue
+            if part in entries or part in labels:
+                keys.add(part)
+            elif part in by_label:
+                keys.add(by_label[part])
+            else:
+                missing.append(part)
+    if missing:
+        raise SystemExit("No reference matches: " + ", ".join(missing)
+                         + ". Use a bib key or the number printed in the paper.")
+    return keys
+
+
 def build(
     root: Path,
     pdf_dir: Path | None,
@@ -94,16 +116,28 @@ def build(
     aux: str | None = None,
     bbl: str | None = None,
     fetcher: Fetcher | None = None,
+    refs: list[str] | None = None,
 ) -> dict:
+    """Gather the evidence. ``refs`` limits the run to these references,
+    named by bib key or by printed label ("12")."""
     entries, order, numbers, labels, sources = load_bibliography(root, bib, aux, bbl)
     scopes = scopes or []
-    claims = [claim for claim in extract_dir(root) if claim_in_scope(claim, scopes)]
+    wanted = resolve_refs(refs, entries, labels) if refs else None
+    claims = [
+        claim for claim in extract_dir(root)
+        if claim_in_scope(claim, scopes) and (wanted is None or claim.key in wanted)
+    ]
     claim_keys = {claim.key for claim in claims}
     cited_issues, uncited_issues = _format_rows(entries, order, claim_keys)
+    if wanted is not None:
+        cited_issues = [item for item in cited_issues if item["key"] in wanted]
+        uncited_issues = [item for item in uncited_issues if item["key"] in wanted]
     for item in cited_issues:
         item["number"] = labels.get(item["key"])
 
     keys_in_order = [key for key in order if key in claim_keys] + sorted(claim_keys - set(order))
+    # A reference asked for by name is looked up even where it is not cited.
+    lookup_keys = keys_in_order + sorted(k for k in (wanted or ()) if k not in claim_keys and k in entries)
     pdfs = index_pdfs(pdf_dir)
     matches, unused = match_all(keys_in_order, entries, labels, pdfs)
 
@@ -116,6 +150,8 @@ def build(
             entry = entries.get(key)
             if entry is not None:
                 online_records[key] = lookup_entry(entry, fetcher).as_dict()
+        for key in lookup_keys[len(keys_in_order):]:
+            online_records[key] = lookup_entry(entries[key], fetcher).as_dict()
 
     items = []
     for claim in claims:
@@ -163,11 +199,14 @@ def build(
     return {
         "sources": sources,
         "pdf_dir": str(pdf_dir) if pdf_dir else "",
-        "scope": describe(scopes),
+        "scope": (describe(scopes) if scopes else ([] if wanted is not None else describe(scopes)))
+        + ([f"only {'references' if len(wanted) > 1 else 'reference'} {', '.join(f'[{labels[k]}] {k}' if k in labels else k for k in sorted(wanted))}"]
+           if wanted is not None else []),
         "format_issues": cited_issues,
         "uncited_format_issues": uncited_issues,
         "online": online_records,
-        "unused_pdfs": [
+        # Only a whole-paper run can say a PDF is unused.
+        "unused_pdfs": [] if (scopes or wanted is not None) else [
             {"pdf": str(item.path), "readable": item.readable, "error": item.error} for item in unused
         ],
         "claims": items,
@@ -187,7 +226,7 @@ def _pdf_line(item: dict) -> str:
 
 def to_markdown(payload: dict) -> str:
     lines = [
-        "# ClaimCite worksheet",
+        "# CitePair worksheet",
         "",
         "Each section below is one appearance of one citation in one sentence.",
         "Judge every section on its own. The same reference number may be",
@@ -369,7 +408,7 @@ def _online_markdown(payload: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="claimcite", description="Pair each citation with the passages of its source PDF."
+        prog="citepair", description="Pair each citation with the passages of its source PDF."
     )
     parser.add_argument("paper", nargs="?", type=Path, help="LaTeX project directory")
     parser.add_argument("--config", type=Path, default=None, help="JSON config with paper, pdf_dir, output, report, and scope")
@@ -380,15 +419,19 @@ def main(argv: list[str] | None = None) -> int:
                         help="Bibliography file; repeat for several (default: read \\bibliography / \\addbibresource)")
     parser.add_argument("--aux", default=None, help="The .aux file with the printed numbers (default: beside the main .tex)")
     parser.add_argument("--bbl", default=None, help="The .bbl file (default: beside the main .tex)")
-    parser.add_argument("-o", "--output", type=Path, default=None)
+    parser.add_argument("-o", "--output", type=Path, default=None,
+                        help="Worksheet path; '-' prints it instead and writes no files")
+    parser.add_argument("--ref", action="append", default=None,
+                        help="Only this reference: a bib key or the printed number, such as 12. Repeat or comma-separate for several")
     parser.add_argument("--report", type=Path, default=None, help="Where the agent writes the judged report")
     parser.add_argument("--file", default=None, help="Limit the run to this .tex file")
-    parser.add_argument("--paragraphs", type=int, default=None, help="With --file, keep the first N prose paragraphs")
+    parser.add_argument("--paragraphs", default=None,
+                        help="With --file, keep the first N prose paragraphs, or a range such as 3-5")
     parser.add_argument("--lines", default=None, help="With --file, keep this inclusive line range, such as 12-40")
     parser.add_argument("--online", action="store_true",
                         help="Look up each cited work (Crossref, OpenAlex, Semantic Scholar, arXiv) and check retractions")
     parser.add_argument("--mailto", default=None,
-                        help="Contact address for Crossref and OpenAlex's polite pool (default: $CLAIMCITE_MAILTO)")
+                        help="Contact address for Crossref and OpenAlex's polite pool (default: $CITEPAIR_MAILTO)")
     parser.add_argument("--no-cache", action="store_true", help="Do not read or write the lookup cache")
     parser.add_argument("--refresh", action="store_true", help="Ignore cached lookups and fetch again")
     args = parser.parse_args(argv)
@@ -403,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     if pdf_value is None and (root / "references").is_dir():
         pdf_value = root / "references"
     pdf_dir = pdf_value.resolve() if pdf_value else None
-    output = args.output or (Path(config["output"]) if config.get("output") else Path("claimcite_worksheet.md"))
+    output = args.output or (Path(config["output"]) if config.get("output") else Path("citepair_worksheet.md"))
     cli_scope = scope_from_cli(args.file, args.paragraphs, args.lines)
     scopes = normalize_all(cli_scope or config.get("scope") or [])
     online = args.online or bool(config.get("online"))
@@ -414,17 +457,23 @@ def main(argv: list[str] | None = None) -> int:
     fetcher = None
     if online:
         fetcher = Fetcher(
-            mailto=args.mailto or config.get("mailto") or os.environ.get("CLAIMCITE_MAILTO", ""),
+            mailto=args.mailto or config.get("mailto") or os.environ.get("CITEPAIR_MAILTO", ""),
             use_cache=not args.no_cache,
             refresh=args.refresh,
         )
     payload = build(
         root, pdf_dir, scopes, online=online, bib=bib,
         aux=args.aux or config.get("aux"), bbl=args.bbl or config.get("bbl"), fetcher=fetcher,
+        refs=args.ref or config.get("ref"),
     )
     report = args.report or (Path(config["report"]) if config.get("report") else None)
     if report:
         payload["report"] = str(report)
+    if str(output) == "-":
+        sys.stdout.write(to_markdown(payload) + "\n")
+        if fetcher is not None and not fetcher.mailto:
+            sys.stderr.write("Set CITEPAIR_MAILTO for Crossref's polite pool.\n")
+        return 0
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(to_markdown(payload), encoding="utf-8")
     json_path = output.with_suffix(".json")
@@ -432,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Wrote {output} ({len(payload['claims'])} appearances)")
     if fetcher is not None:
         print(f"Online lookups: {fetcher.network_calls} requests, {fetcher.cache_hits} from cache"
-              + ("" if fetcher.mailto else " (set CLAIMCITE_MAILTO for Crossref's polite pool)"))
+              + ("" if fetcher.mailto else " (set CITEPAIR_MAILTO for Crossref's polite pool)"))
     if payload.get("report"):
         print(f"Judged report path: {payload['report']}")
     return 0

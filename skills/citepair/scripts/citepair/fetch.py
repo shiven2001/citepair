@@ -1,9 +1,9 @@
 """HTTP GET with a disk cache, per-host pacing, and polite identification.
 
-Set CLAIMCITE_MAILTO to an address you read, so Crossref and OpenAlex put
+Set CITEPAIR_MAILTO to an address you read, so Crossref and OpenAlex put
 the requests in their faster "polite" pool. Set SEMANTIC_SCHOLAR_API_KEY to
 avoid Semantic Scholar's shared rate limit. Responses are cached under
-CLAIMCITE_CACHE (default ~/.cache/claimcite) for 30 days.
+CITEPAIR_CACHE (default ~/.cache/citepair) for 30 days.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from claimcite import __version__
+from citepair import __version__
 
 # Seconds between requests to the same host. arXiv asks for three.
 PACE = {
@@ -31,10 +31,10 @@ RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
 def default_cache_dir() -> Path:
-    if os.environ.get("CLAIMCITE_CACHE"):
-        return Path(os.environ["CLAIMCITE_CACHE"]).expanduser()
+    if os.environ.get("CITEPAIR_CACHE"):
+        return Path(os.environ["CITEPAIR_CACHE"]).expanduser()
     base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(base).expanduser() / "claimcite"
+    return Path(base).expanduser() / "citepair"
 
 
 class Fetcher:
@@ -51,7 +51,7 @@ class Fetcher:
         sleep=time.sleep,
         clock=time.monotonic,
     ):
-        self.mailto = mailto if mailto is not None else os.environ.get("CLAIMCITE_MAILTO", "")
+        self.mailto = mailto if mailto is not None else os.environ.get("CITEPAIR_MAILTO", "")
         self.s2_key = s2_key if s2_key is not None else (
             os.environ.get("SEMANTIC_SCHOLAR_API_KEY") or os.environ.get("S2_API_KEY") or ""
         )
@@ -70,9 +70,9 @@ class Fetcher:
 
     @property
     def user_agent(self) -> str:
-        agent = f"ClaimCite/{__version__} (citation checker)"
+        agent = f"CitePair/{__version__} (citation checker)"
         if self.mailto:
-            agent = f"ClaimCite/{__version__} (citation checker; mailto:{self.mailto})"
+            agent = f"CitePair/{__version__} (citation checker; mailto:{self.mailto})"
         return agent
 
     def _cache_path(self, url: str) -> Path:

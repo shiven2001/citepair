@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from claimcite.tex import Claim
+from citepair.tex import Claim
 
 
 def load_config(path: Path) -> dict:
@@ -26,13 +26,19 @@ def parse_lines(spec: str) -> tuple[int, int]:
     return int(start), int(end)
 
 
-def scope_from_cli(file: str | None, paragraphs: int | None, lines: str | None) -> list[dict]:
+def scope_from_cli(file: str | None, paragraphs: int | str | None, lines: str | None) -> list[dict]:
     if file is None and paragraphs is None and lines is None:
         return []
     if not file:
         raise SystemExit("Pass --file with --paragraphs or --lines")
     entry: dict = {"file": file}
     if paragraphs is not None:
+        if isinstance(paragraphs, str):
+            try:
+                start, end = parse_lines(paragraphs)
+            except ValueError:
+                raise SystemExit("--paragraphs takes N (the first N) or a range such as 3-5")
+            paragraphs = end if "-" not in paragraphs else [start, end]
         entry["paragraphs"] = paragraphs
     if lines is not None:
         entry["lines"] = lines

@@ -17,10 +17,10 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
-from claimcite.bib import BibEntry, arxiv_id
-from claimcite.fetch import Fetcher
-from claimcite.formatcheck import _doi
-from claimcite.pdftext import clean_title, content_words, squash
+from citepair.bib import BibEntry, arxiv_id
+from citepair.fetch import Fetcher
+from citepair.formatcheck import _doi
+from citepair.pdftext import clean_title, content_words, squash
 
 TITLE_MIN = 0.75
 NOTICE_TYPES = {

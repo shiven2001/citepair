@@ -12,8 +12,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from claimcite.bib import BibEntry
-from claimcite.pdftext import author_in_text, page_texts, pdf_meta_title, squash, title_strength
+from citepair.bib import BibEntry
+from citepair.pdftext import author_in_text, page_texts, pdf_meta_title, squash, title_strength
 
 
 @dataclass

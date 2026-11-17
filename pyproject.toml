@@ -1,5 +1,5 @@
 [project]
-name = "claimcite"
+name = "citepair"
 version = "0.1.0"
 description = "Pair each LaTeX citation with the local source PDF so an agent can judge whether the source supports the sentence."
 readme = "README.md"
@@ -8,14 +8,14 @@ requires-python = ">=3.9"
 dependencies = ["pypdf>=4.0"]
 
 [project.scripts]
-claimcite = "claimcite.cli:main"
+citepair = "citepair.cli:main"
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["skills/citepair/scripts"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["skills/citepair/scripts"]

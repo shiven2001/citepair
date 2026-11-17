@@ -10,16 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pdfutil import write_pdf  # noqa: E402
 
-from claimcite.bib import BibEntry, arxiv_id, parse_aux, parse_aux_numbers, parse_bbl, parse_bib  # noqa: E402
-from claimcite.cli import build, to_markdown  # noqa: E402
-from claimcite.fetch import Fetcher  # noqa: E402
-from claimcite.formatcheck import check_entry  # noqa: E402
-from claimcite.online import choose, lookup_entry, title_score  # noqa: E402
-from claimcite.pdfmatch import index_pdfs, match_all  # noqa: E402
-from claimcite.pdftext import configure_cache, rank_passages, title_in_text, title_strength  # noqa: E402
-from claimcite.project import aux_file, bbl_file, bib_files, main_tex  # noqa: E402
-from claimcite.scope import claim_in_scope, normalize_all  # noqa: E402
-from claimcite.tex import extract_claims, iter_cites  # noqa: E402
+from citepair.bib import BibEntry, arxiv_id, parse_aux, parse_aux_numbers, parse_bbl, parse_bib  # noqa: E402
+from citepair.cli import build, to_markdown  # noqa: E402
+from citepair.fetch import Fetcher  # noqa: E402
+from citepair.formatcheck import check_entry  # noqa: E402
+from citepair.online import choose, lookup_entry, title_score  # noqa: E402
+from citepair.pdfmatch import index_pdfs, match_all  # noqa: E402
+from citepair.pdftext import configure_cache, rank_passages, title_in_text, title_strength  # noqa: E402
+from citepair.project import aux_file, bbl_file, bib_files, main_tex  # noqa: E402
+from citepair.scope import claim_in_scope, normalize_all  # noqa: E402
+from citepair.tex import extract_claims, iter_cites  # noqa: E402
 
 configure_cache(enabled=False)
 
@@ -102,6 +102,11 @@ class ParseTests(unittest.TestCase):
         scope = normalize_all([{"file": "1_intro.tex", "paragraphs": 2}])
         kept = [c.key for c in claims if claim_in_scope(c, scope)]
         self.assertEqual(kept, ["a", "b"])
+        from citepair.scope import scope_from_cli
+        ranged = normalize_all(scope_from_cli("1_intro.tex", "2-3", None))
+        self.assertEqual([c.key for c in claims if claim_in_scope(c, ranged)], ["b", "c"])
+        first = normalize_all(scope_from_cli("1_intro.tex", "1", None))
+        self.assertEqual([c.key for c in claims if claim_in_scope(c, first)], ["a"])
 
     def test_format_flags_a_missing_year_and_booktitle(self):
         clean = BibEntry("mills", "article", {
@@ -524,6 +529,40 @@ class EndToEndTests(unittest.TestCase):
         text = to_markdown(payload)
         self.assertIn("[page 3]", text)
         self.assertIn("matched by title", text)
+
+    def test_one_reference_by_number_or_key_printed_to_stdout(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.tex").write_text("\\documentclass{article}\\begin{document}\\bibliography{refs}\\end{document}")
+            (root / "intro.tex").write_text(
+                "Defects cost money~\\cite{mills}. CNNs find cracks~\\cite{cha}. Again~\\cite{mills}.\n"
+            )
+            (root / "refs.bib").write_text(
+                "@article{mills, title={Defect Costs in Residential Construction}, author={Mills, A}, year={2009}, journal={J}}\n"
+                "@article{cha, title={Deep Learning-Based Crack Damage Detection}, author={Cha, Y}, year={2017}}\n"
+                "@article{unused, title={Never Cited}, author={Doe, J}}\n"
+            )
+            (root / "main.aux").write_text("\\bibcite{mills}{1}\\bibcite{cha}{2}")
+            by_number = build(root, None, refs=["1"])
+            self.assertEqual([c["key"] for c in by_number["claims"]], ["mills", "mills"])
+            by_key = build(root, None, refs=["cha"])
+            self.assertEqual([c["key"] for c in by_key["claims"]], ["cha"])
+            # Only the asked-for reference's format problems are reported (cha lacks a journal).
+            self.assertEqual([i["key"] for i in by_key["format_issues"]], ["cha"])
+            self.assertEqual(build(root, None, refs=["mills"])["format_issues"], [])
+            self.assertEqual(build(root, None, refs=["unused"])["claims"], [])
+            with self.assertRaises(SystemExit):
+                build(root, None, refs=["99"])
+            out = io.StringIO()
+            real = sys.stdout
+            sys.stdout = out
+            try:
+                from citepair.cli import main
+                main([str(root), "--ref", "2", "-o", "-", "--no-cache"])
+            finally:
+                sys.stdout = real
+            self.assertIn("[2] `cha`", out.getvalue())
+            self.assertFalse((Path.cwd() / "-").exists())
 
 
 if __name__ == "__main__":

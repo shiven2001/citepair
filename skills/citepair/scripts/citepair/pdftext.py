@@ -143,7 +143,7 @@ def _cache_key(path: Path) -> str:
 
 
 def _disk_path(key: str) -> Path:
-    from claimcite.fetch import default_cache_dir
+    from citepair.fetch import default_cache_dir
 
     base = _DISK["dir"] or default_cache_dir()
     return Path(base) / "pdftext" / key[:2] / f"{key}.json"

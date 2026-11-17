@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from claimcite.bib import BibEntry
+from citepair.bib import BibEntry
 
 _DOI = re.compile(r"^10\.\d{4,9}/\S+$", re.IGNORECASE)
 _YEAR = re.compile(r"^(19|20)\d{2}$")
