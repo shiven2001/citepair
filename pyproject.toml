@@ -1,6 +1,6 @@
 [project]
 name = "citepair"
-version = "0.1.2"
+version = "0.1.3"
 description = "Pair each LaTeX citation with the local source PDF so an agent can judge whether the source supports the sentence."
 readme = "README.md"
 license = "MIT"
