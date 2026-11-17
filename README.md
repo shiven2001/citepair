@@ -7,8 +7,6 @@
 
 [![PyPI](https://img.shields.io/pypi/v/citepair?color=2f44c8)](https://pypi.org/project/citepair/) ![Python](https://img.shields.io/badge/python-3.9%2B-3776ab) [![License: MIT](https://img.shields.io/badge/license-MIT-0b9c8f)](https://github.com/shiven2001/citepair/blob/main/LICENSE) [![Agent Skill](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f59e0b)](https://agentskills.io)
 
-### "A citation is a promise. Check it."
-
 </div>
 
 - CitePair is a final check before you submit: does each source you cite actually say what your sentence says? It is an open-source [Agent Skill](https://agentskills.io) for LaTeX papers.
