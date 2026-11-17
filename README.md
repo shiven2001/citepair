@@ -5,7 +5,7 @@
   <img src="https://raw.githubusercontent.com/shiven2001/citepair/main/docs/logo-light.png" width="620" alt="CitePair: Does the cited paper actually say that?">
 </picture>
 
-[![PyPI](https://img.shields.io/pypi/v/citepair?color=2f44c8)](https://pypi.org/project/citepair/) ![Python](https://img.shields.io/badge/python-3.9%2B-3776ab) [![License: MIT](https://img.shields.io/badge/license-MIT-0b9c8f)](https://github.com/shiven2001/citepair/blob/main/LICENSE) [![Agent Skill](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f59e0b)](https://agentskills.io)
+![Python](https://img.shields.io/badge/python-3.9%2B-3776ab) [![License: MIT](https://img.shields.io/badge/license-MIT-0b9c8f)](https://github.com/shiven2001/citepair/blob/main/LICENSE) [![Agent Skill](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f59e0b)](https://agentskills.io)
 
 </div>
 
@@ -39,21 +39,26 @@ It does not replace reading the papers you cite. It tells you what to read, and 
 ## Set up
 
 ```bash
+npx skills add shiven2001/citepair -g
+```
+
+This installs the skill straight from GitHub and asks which agents to set it up for: Claude Code, Codex, Cursor, and others. Leave out `-g` to install it for the current project only. Run `npx skills update` to get new versions.
+
+It needs Python 3.9 or later with `pypdf`, or `uv`. Nothing else has to be installed.
+
+### Or clone it
+
+To change the code, or if you don't have Node:
+
+```bash
 git clone https://github.com/shiven2001/citepair.git
 mkdir -p ~/.agents/skills
 ln -sfn "$PWD/citepair/skills/citepair" ~/.agents/skills/citepair   # Codex and other agents
-```
-
-`~/.agents/skills` is the shared folder many agents read. Some use their own folder instead, so link there too:
-
-```bash
 ln -sfn "$PWD/citepair/skills/citepair" ~/.claude/skills/citepair   # Claude Code
 ln -sfn "$PWD/citepair/skills/citepair" ~/.cursor/skills/citepair   # Cursor
 ```
 
 For any other agent, link `skills/citepair` into its skills folder. An agent without skill support can still use it: ask it to read `skills/citepair/SKILL.md` and follow it.
-
-It needs Python 3.9 or later with `pypdf`, or `uv`. Nothing else has to be installed.
 
 ## Use
 
@@ -93,7 +98,7 @@ References are looked up on Crossref, OpenAlex, Semantic Scholar, and arXiv. A r
 ## Command line (optional)
 
 ```bash
-pip install citepair
+pip install citepair                                     # from PyPI
 citepair PAPER_DIR --ref 12 -o -                         # one reference, printed
 citepair PAPER_DIR --file 1_intro.tex --paragraphs 2 -o -
 citepair PAPER_DIR --online -o reports/paper.md          # whole paper, with online lookups
