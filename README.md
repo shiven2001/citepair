@@ -98,13 +98,13 @@ References are looked up on Crossref, OpenAlex, Semantic Scholar, and arXiv. A r
 ## Command line (optional)
 
 ```bash
-pip install citepair                                     # from PyPI
+uv tool install git+https://github.com/shiven2001/citepair
 citepair PAPER_DIR --ref 12 -o -                         # one reference, printed
 citepair PAPER_DIR --file 1_intro.tex --paragraphs 2 -o -
 citepair PAPER_DIR --online -o reports/paper.md          # whole paper, with online lookups
 ```
 
-The tool collects the evidence. The agent decides the verdict. `citepair --help` lists every option, and `config.example.json` shows the same settings as a config file. For faster online lookups, set `CITEPAIR_MAILTO=you@example.org`.
+Without `uv`, use `pip install git+https://github.com/shiven2001/citepair`. The tool collects the evidence. The agent decides the verdict. `citepair --help` lists every option, and `config.example.json` shows the same settings as a config file. For faster online lookups, set `CITEPAIR_MAILTO=you@example.org`.
 
 ## Tests
 
