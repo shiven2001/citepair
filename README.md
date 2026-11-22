@@ -31,7 +31,6 @@ The output above comes from the [demo paper](https://github.com/shiven2001/citep
 
 - **Authors, before submitting.** It catches a misremembered result, or a sentence that grew during editing.
 - **Supervisors and co-authors** checking a student's or a colleague's sections.
-- **Reviewers and editors** checking the key citations in a submission.
 - **Anyone who drafts with AI tools** and wants every citation checked against the source.
 
 ## Set up
