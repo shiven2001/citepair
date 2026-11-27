@@ -116,6 +116,11 @@ A citation that only names a dataset, model, or software is supported when the P
 
 A retracted, withdrawn, or removed work does not support any sentence; report it before everything else. An expression of concern is reported, and support is judged as usual. Reference-format problems (a missing year or booktitle) are reported on their own, never as a support verdict.
 
+The worksheet's format section also lists two housekeeping findings. Report them with the format problems:
+
+- **The same work printed more than once**, under different bib keys (same DOI or same title). Suggest keeping one key and citing it everywhere.
+- **Links that came through a chat tool**: a `utm_source=chatgpt.com` style tag, or a link to a chat page. Suggest removing the tag or the link before submitting. A real paper found through a chat tool carries the same tag, so this says nothing about whether the reference is right or how the paper was written. Never present it as evidence of fabrication or AI use, and do not change any verdict because of it.
+
 ## Report
 
 Use this shape, in paper order. Quote the sentence. State the verdict for that appearance only.
@@ -140,8 +145,8 @@ In a full check, after the support verdicts, add a reference-record section for 
 Existence is separate from support and from field correctness:
 
 - **exists**: an online record is this work (same DOI or arXiv id, or the title agrees and an author surname matches), or the local PDF is this work. An arXiv-only preprint that arXiv returns exists.
-- **not confirmed**: software, standards, datasets, and the authors' own releases often have no Crossref row. Say not confirmed. Do not call these hallucinated.
-- **hallucinated**: the online record is marked **mismatch** (the DOI or arXiv id resolves to a different title), or the title, authors, and year match no record and the nearest hit is a different work. Name that hit and say it is not this reference. Do not offer it as a correction.
+- **not confirmed**: no record was found by the routes tried, or the nearest hit is a different work. Say "no record found on Crossref, OpenAlex, Semantic Scholar, or arXiv" and list the routes that were tried. Software, standards, datasets, books, theses, very recent papers, and the authors' own releases often have no record. Not finding a record is never evidence that a reference was made up.
+- **hallucinated**: only when the online record is marked **mismatch**: the reference's own DOI or arXiv id resolves to a different work. Quote both titles, the one in the bib and the one the identifier points to, so the reader can see the disagreement. Do not offer that work as a correction. Never use this verdict, or words like "fake" or "fabricated", for a reference that simply has no record.
 
 A reference can exist and still fail to support the sentence. Count the verdicts for the paper being checked; do not copy counts from an earlier report.
 

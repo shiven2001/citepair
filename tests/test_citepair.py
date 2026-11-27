@@ -13,7 +13,7 @@ from pdfutil import write_pdf  # noqa: E402
 from citepair.bib import BibEntry, arxiv_id, parse_aux, parse_aux_numbers, parse_bbl, parse_bib  # noqa: E402
 from citepair.cli import build, to_markdown  # noqa: E402
 from citepair.fetch import Fetcher  # noqa: E402
-from citepair.formatcheck import check_entry  # noqa: E402
+from citepair.formatcheck import chat_links, check_entry, duplicate_groups  # noqa: E402
 from citepair.online import choose, lookup_entry, title_score  # noqa: E402
 from citepair.pdfmatch import index_pdfs, match_all  # noqa: E402
 from citepair.pdftext import configure_cache, rank_passages, title_in_text, title_strength  # noqa: E402
@@ -563,6 +563,54 @@ class EndToEndTests(unittest.TestCase):
                 sys.stdout = real
             self.assertIn("[2] `cha`", out.getvalue())
             self.assertFalse((Path.cwd() / "-").exists())
+
+
+class HousekeepingTests(unittest.TestCase):
+    def test_chat_tool_links_are_found(self):
+        tagged = BibEntry("a", "article", {"url": "https://doi.org/10.1/x?utm_source=chatgpt.com"})
+        self.assertEqual(chat_links(tagged), ["url carries utm_source=chatgpt.com"])
+        chat = BibEntry("b", "misc", {"howpublished": r"\url{https://chatgpt.com/share/abc}"})
+        self.assertEqual(chat_links(chat), ["howpublished links to chatgpt.com"])
+        # Other tracking tags and ordinary links are left alone.
+        plain = BibEntry("c", "article", {"url": "https://example.org/p?utm_source=newsletter", "doi": "10.1/x"})
+        self.assertEqual(chat_links(plain), [])
+
+    def test_same_work_under_two_keys(self):
+        entries = {
+            "a": BibEntry("a", "article", {"title": "Deep Residual Learning for Image Recognition", "doi": "10.1109/CVPR.2016.90"}),
+            "b": BibEntry("b", "inproceedings", {"title": "Deep residual learning for {Image} recognition", "doi": "https://doi.org/10.1109/cvpr.2016.90"}),
+            "c": BibEntry("c", "article", {"title": "Introduction"}),
+            "d": BibEntry("d", "article", {"title": "Introduction"}),
+        }
+        groups = duplicate_groups(entries, ["a", "b", "c", "d"])
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["keys"], ["a", "b"])
+        self.assertIn("same DOI", groups[0]["by"])
+        # A reference that is not printed is not a duplicate of a printed one.
+        self.assertEqual(duplicate_groups(entries, ["a", "c"]), [])
+
+    def test_worksheet_lists_duplicates_and_chat_links(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.tex").write_text("\\documentclass{article}\\begin{document}\\bibliography{refs}\\end{document}")
+            (root / "intro.tex").write_text("Residual nets train well~\\cite{he1}. Again~\\cite{he2}. Adam~\\cite{adam}.\n")
+            (root / "refs.bib").write_text(
+                "@article{he1, title={Deep Residual Learning for Image Recognition}, author={He, K}, year={2016}, journal={CVPR}}\n"
+                "@article{he2, title={Deep residual learning for image recognition}, author={He, K}, year={2016}, journal={CVPR}}\n"
+                "@article{adam, title={Adam: A Method for Stochastic Optimization}, author={Kingma, D}, year={2015}, "
+                "journal={ICLR}, url={https://arxiv.org/abs/1412.6980?utm_source=chatgpt.com}}\n"
+            )
+            (root / "main.aux").write_text("\\bibcite{he1}{1}\\bibcite{he2}{2}\\bibcite{adam}{3}")
+            payload = build(root, None)
+            self.assertEqual(payload["duplicate_entries"][0]["keys"], ["he1", "he2"])
+            self.assertEqual(payload["duplicate_entries"][0]["numbers"], ["1", "2"])
+            self.assertEqual(payload["chat_links"][0]["key"], "adam")
+            text = to_markdown(payload)
+            self.assertIn("[1] `he1`, [2] `he2` — same title", text)
+            self.assertIn("[3] `adam` — url carries utm_source=chatgpt.com", text)
+            only_adam = build(root, None, refs=["adam"])
+            self.assertEqual(only_adam["duplicate_entries"], [])
+            self.assertEqual(len(only_adam["chat_links"]), 1)
 
 
 if __name__ == "__main__":

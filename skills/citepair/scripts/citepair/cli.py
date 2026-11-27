@@ -10,7 +10,7 @@ from pathlib import Path
 
 from citepair.bib import BibEntry, parse_aux, parse_bbl, parse_bib
 from citepair.fetch import Fetcher
-from citepair.formatcheck import check_entry
+from citepair.formatcheck import chat_links, check_entry, duplicate_groups
 from citepair.online import lookup_entry
 from citepair.pdfmatch import index_pdfs, match_all
 from citepair.pdftext import configure_cache, pdf_evidence, prefetch
@@ -134,6 +134,17 @@ def build(
         uncited_issues = [item for item in uncited_issues if item["key"] in wanted]
     for item in cited_issues:
         item["number"] = labels.get(item["key"])
+    printed = list(order) + sorted(key for key in claim_keys if key not in set(order))
+    duplicates = duplicate_groups(entries, printed)
+    links = [
+        {"key": key, "number": labels.get(key), "issues": chat_links(entries[key])}
+        for key in printed if key in entries and chat_links(entries[key])
+    ]
+    if wanted is not None:
+        duplicates = [group for group in duplicates if wanted & set(group["keys"])]
+        links = [item for item in links if item["key"] in wanted]
+    for group in duplicates:
+        group["numbers"] = [labels.get(key) for key in group["keys"]]
 
     keys_in_order = [key for key in order if key in claim_keys] + sorted(claim_keys - set(order))
     # A reference asked for by name is looked up even where it is not cited.
@@ -204,6 +215,8 @@ def build(
            if wanted is not None else []),
         "format_issues": cited_issues,
         "uncited_format_issues": uncited_issues,
+        "duplicate_entries": duplicates,
+        "chat_links": links,
         "online": online_records,
         # Only a whole-paper run can say a PDF is unused.
         "unused_pdfs": [] if (scopes or wanted is not None) else [
@@ -357,6 +370,28 @@ def _format_markdown(payload: dict) -> list[str]:
         lines.append("")
         for item in uncited:
             lines.append(f"- `{item['key']}` — {'; '.join(item['issues'])}")
+    duplicates = payload.get("duplicate_entries") or []
+    if duplicates:
+        lines.append("")
+        lines.append("The same work printed more than once. Keep one key and cite it everywhere:")
+        lines.append("")
+        for group in duplicates:
+            names = ", ".join(
+                f"[{number}] `{key}`" if number else f"`{key}`"
+                for key, number in zip(group["keys"], group.get("numbers") or [None] * len(group["keys"]))
+            )
+            lines.append(f"- {names} — {group['by']}")
+    links = payload.get("chat_links") or []
+    if links:
+        lines.append("")
+        lines.append("Links that came through a chat tool. A real paper found through a chat tool")
+        lines.append("carries the same tag, so this says nothing about whether the reference is")
+        lines.append("right. Remove the tracking part or the chat link before submitting:")
+        lines.append("")
+        for item in links:
+            number = item.get("number")
+            label = f"[{number}] " if number else ""
+            lines.append(f"- {label}`{item['key']}` — {'; '.join(item['issues'])}")
     lines.append("")
     return lines
 

@@ -81,7 +81,7 @@ Each sentence gets its own verdict, because one source can support one sentence 
 - **not supported**: the source says something else, or the work was retracted
 - **no data found**: no PDF, or the PDF is a different work
 
-References are looked up on Crossref, OpenAlex, Semantic Scholar, and arXiv. A reference counts as hallucinated only when its DOI or arXiv id points to a different paper, or when nothing close to it exists.
+References are looked up on Crossref, OpenAlex, Semantic Scholar, and arXiv. A reference counts as hallucinated only when its own DOI or arXiv id points to a different paper, and both titles are shown. A reference with no record is marked not confirmed, never hallucinated: books, software, datasets, and very recent papers often have none. It also flags the same work listed under two bib keys, and links that came through a chat tool (a `utm_source=chatgpt.com` tag), so you can tidy them before submitting.
 
 ## Limitations
 
