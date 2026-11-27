@@ -91,6 +91,7 @@ References are looked up on Crossref, OpenAlex, Semantic Scholar, and arXiv. A r
 - **Text only.** A claim stated only in a figure, table, or equation, or a scanned PDF with no text layer, usually comes back as no data found.
 - **Not every real reference has a record.** Software, datasets, and standards often have none. They are marked not confirmed, never hallucinated.
 - **What leaves your machine.** Online lookups send only reference titles, DOIs, and arXiv ids, plus your email if you set `CITEPAIR_MAILTO`. Your paper's text is read by whichever AI agent you use.
+- **No retraction flag doesn't mean not retracted.** Retractions are found through Crossref and OpenAlex, which only know about a retraction when the publisher recorded it. Check the journal's page for any paper your argument depends on.
 
 ## Command line (optional)
 

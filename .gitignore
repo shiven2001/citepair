@@ -19,3 +19,4 @@ examples/demo-paper/*.blg
 examples/demo-paper/*.fls
 examples/demo-paper/*.fdb_latexmk
 examples/demo-paper/main.pdf
+extras/
